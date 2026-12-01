@@ -1,5 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import {
+  AlertCircle,
+  ArrowLeft,
   ArrowUp,
   BarChart3,
   BookOpenCheck,
@@ -10,18 +12,34 @@ import {
   Download,
   ExternalLink,
   FolderLock,
-  HardDrive,
   Layers,
   ListChecks,
+  Mail,
+  MessageSquare,
   MonitorCheck,
   Moon,
+  Send,
   ShieldCheck,
   Smartphone,
   Sparkles,
   Sun,
   Target,
   Timer,
+  WifiOff,
 } from 'lucide-react'
+
+const SUPABASE_URL =
+  import.meta.env?.VITE_SUPABASE_URL || 'https://rfqwvrvjnxtkhoryvoyn.supabase.co'
+
+const SUPABASE_ANON_KEY =
+  import.meta.env?.VITE_SUPABASE_ANON_KEY || 'sb_publishable_yeLw5Wo5l-pwFPIjxtQ42Q_-vLAb4-7'
+
+const CONTACT_CATEGORIES = [
+  'Bug Report',
+  'NTA Mock / PYQ Feedback',
+  'Feature Request',
+  'General',
+]
 
 const VERSION_ENDPOINT =
   'https://raw.githubusercontent.com/pratimpramanik929-ctrl/version.json/refs/heads/main/version.json'
@@ -110,24 +128,28 @@ const EXAM_CORNER_HIGHLIGHTS = [
   },
 ]
 
-const STORAGE_TIERS = [
+const ARCHITECTURE_OVERVIEW = [
   {
-    tier: 'Reserved Primary',
-    quota: '400 MB',
-    capacity: '1 account',
-    note: 'Dedicated high-quota vault for heavy PDF notes & formula sheets',
+    badge: '100% Offline-First Core',
+    title: 'Zero-Distraction Daily Study Engine',
+    icon: WifiOff,
+    accent: 'from-emerald-500/15 to-teal-500/15 text-emerald-600 dark:text-emerald-400',
+    points: [
+      'Local study tracking & timestamp-accurate focus timers that survive screen-off',
+      'Built-in official JEE syllabus, daily PYQ logs, and habit streaks',
+      'Revision materials & PDF folders cached locally for instant offline access',
+    ],
   },
   {
-    tier: 'Standard Tier',
-    quota: '100 MB each',
-    capacity: 'Up to 2 users',
-    note: '200 MB combined allocation for multi-folder revision packs',
-  },
-  {
-    tier: 'Starter Tier',
-    quota: '25 MB each',
-    capacity: 'Up to 8 users',
-    note: '200 MB combined allocation for essential PDFs & schedules',
+    badge: '100% Online Exam Corner',
+    title: 'NTA-Style CBT & 2022–2026 PYQ Arena',
+    icon: MonitorCheck,
+    accent: 'from-blue-500/15 to-cyan-500/15 text-blue-600 dark:text-blue-400',
+    points: [
+      'NTA CBT interface with live countdown timer, +4 / -1 marking, 5-state question palette, and subject switcher',
+      '2022–2026 JEE Main PYQs cleanly separated by Session 1 & Session 2',
+      'Combined 3-hour mocks, per-subject practice, and per-topic drills with instant review & 1-tap Mistake Log push',
+    ],
   },
 ]
 
@@ -325,15 +347,246 @@ function formatNotes(notes) {
     .filter(Boolean)
 }
 
+function ContactUsView({ onBack }) {
+  const [name, setName] = useState('')
+  const [email, setEmail] = useState('')
+  const [category, setCategory] = useState(CONTACT_CATEGORIES[0])
+  const [message, setMessage] = useState('')
+  const [status, setStatus] = useState('idle') // 'idle' | 'submitting' | 'success' | 'error'
+  const [errorMsg, setErrorMsg] = useState('')
+
+  async function handleSubmit(e) {
+    e.preventDefault()
+    if (!name.trim() || !email.trim() || !message.trim()) {
+      setStatus('error')
+      setErrorMsg('Please fill out your name, email, and message.')
+      return
+    }
+
+    setStatus('submitting')
+    setErrorMsg('')
+
+    try {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/contact_messages`, {
+        method: 'POST',
+        headers: {
+          apikey: SUPABASE_ANON_KEY,
+          Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+          'Content-Type': 'application/json',
+          Prefer: 'return=minimal',
+        },
+        body: JSON.stringify({
+          name: name.trim(),
+          email: email.trim(),
+          category,
+          message: message.trim(),
+        }),
+      })
+
+      if (!res.ok) {
+        const text = await res.text()
+        throw new Error(text || `Request failed (${res.status})`)
+      }
+
+      setStatus('success')
+      setName('')
+      setEmail('')
+      setCategory(CONTACT_CATEGORIES[0])
+      setMessage('')
+    } catch (err) {
+      setStatus('error')
+      setErrorMsg(
+        err instanceof Error && err.message
+          ? `Could not send message: ${err.message}`
+          : 'Could not send message. Please check your connection and try again.',
+      )
+    }
+  }
+
+  return (
+    <section className="mx-auto max-w-2xl py-12 sm:py-16">
+      <button
+        type="button"
+        onClick={onBack}
+        className="mb-6 inline-flex items-center gap-2 text-xs font-semibold text-slate-600 transition hover:text-slate-900 dark:text-slate-400 dark:hover:text-white sm:text-sm"
+      >
+        <ArrowLeft className="h-4 w-4" />
+        Back to LockIN Home
+      </button>
+
+      <div className="animate-fade-up rounded-3xl border border-slate-200/90 bg-white/90 p-6 shadow-sm dark:border-slate-800/90 dark:bg-slate-900/75 sm:p-8">
+        <div className="flex items-center gap-3">
+          <div className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-500/15 to-emerald-500/15 text-blue-600 dark:text-emerald-400">
+            <MessageSquare className="h-5 w-5" />
+          </div>
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+              Contact Us
+            </h1>
+            <p className="text-xs text-slate-500 dark:text-slate-400 sm:text-sm">
+              Report bugs, share NTA Mock / PYQ feedback, or request features.
+            </p>
+          </div>
+        </div>
+
+        {status === 'success' && (
+          <div
+            role="status"
+            className="mt-6 flex items-start gap-3 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-sm text-emerald-800 dark:text-emerald-200"
+          >
+            <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-500" />
+            <div>
+              <p className="font-semibold">Message sent!</p>
+              <p className="mt-0.5 text-xs opacity-90">
+                Thanks for reaching out. Your feedback has been saved and will be reviewed shortly.
+              </p>
+            </div>
+          </div>
+        )}
+
+        {status === 'error' && (
+          <div
+            role="alert"
+            className="mt-6 flex items-start gap-3 rounded-2xl border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-800 dark:text-red-200"
+          >
+            <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-red-500" />
+            <div>
+              <p className="font-semibold">Submission failed</p>
+              <p className="mt-0.5 text-xs opacity-90">{errorMsg}</p>
+            </div>
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label
+                htmlFor="contact-name"
+                className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300"
+              >
+                Name
+              </label>
+              <input
+                id="contact-name"
+                type="text"
+                required
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Your name"
+                className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-slate-700 dark:bg-slate-950/70 dark:text-white dark:focus:border-emerald-400 dark:focus:ring-emerald-400/20"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="contact-email"
+                className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300"
+              >
+                Email
+              </label>
+              <input
+                id="contact-email"
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@example.com"
+                className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-slate-700 dark:bg-slate-950/70 dark:text-white dark:focus:border-emerald-400 dark:focus:ring-emerald-400/20"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label
+              htmlFor="contact-category"
+              className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300"
+            >
+              Category
+            </label>
+            <select
+              id="contact-category"
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+              className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-slate-700 dark:bg-slate-950/70 dark:text-white dark:focus:border-emerald-400 dark:focus:ring-emerald-400/20"
+            >
+              {CONTACT_CATEGORIES.map((cat) => (
+                <option key={cat} value={cat}>
+                  {cat}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label
+              htmlFor="contact-message"
+              className="mb-1.5 block text-xs font-semibold text-slate-700 dark:text-slate-300"
+            >
+              Message
+            </label>
+            <textarea
+              id="contact-message"
+              rows={5}
+              required
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
+              placeholder="Describe your question, bug, or PYQ/mock feedback..."
+              className="w-full resize-y rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-slate-700 dark:bg-slate-950/70 dark:text-white dark:focus:border-emerald-400 dark:focus:ring-emerald-400/20"
+            />
+          </div>
+
+          <button
+            type="submit"
+            disabled={status === 'submitting'}
+            className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-blue-600 to-emerald-500 px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-blue-600/20 transition hover:brightness-110 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            <Send className="h-4 w-4" />
+            {status === 'submitting' ? 'Sending...' : 'Send Message'}
+          </button>
+        </form>
+      </div>
+    </section>
+  )
+}
+
 export default function App() {
   const [dark, setDark] = useState(true)
+  const [page, setPage] = useState(() =>
+    typeof window !== 'undefined' && window.location.hash === '#contact' ? 'contact' : 'home',
+  )
   const [release, setRelease] = useState(FALLBACK_RELEASE)
   const [notesOpen, setNotesOpen] = useState(true)
 
   const [featuresRef, featuresVisible] = useInView()
   const [examRef, examVisible] = useInView()
-  const [storageRef, storageVisible] = useInView()
+  const [overviewRef, overviewVisible] = useInView()
   const [bottomRef, bottomVisible] = useInView()
+
+  useEffect(() => {
+    function handleHashChange() {
+      setPage(window.location.hash === '#contact' ? 'contact' : 'home')
+    }
+    window.addEventListener('hashchange', handleHashChange)
+    return () => window.removeEventListener('hashchange', handleHashChange)
+  }, [])
+
+  function openContactPage() {
+    setPage('contact')
+    window.history.pushState(null, '', '#contact')
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  function navigateHomeSection(sectionId) {
+    setPage('home')
+    window.history.pushState(null, '', sectionId ? `#${sectionId}` : '#top')
+    if (!sectionId || sectionId === 'top') {
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+      return
+    }
+    requestAnimationFrame(() => {
+      document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' })
+    })
+  }
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', dark)
@@ -389,7 +642,14 @@ export default function App() {
       {/* Sticky Glass Top Navbar */}
       <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-white/80 backdrop-blur-xl transition-colors duration-300 dark:border-slate-800/80 dark:bg-slate-950/80">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
-          <a href="#top" className="flex items-center gap-2.5">
+          <a
+            href="#top"
+            onClick={(e) => {
+              e.preventDefault()
+              navigateHomeSection('top')
+            }}
+            className="flex items-center gap-2.5"
+          >
             <LockInLogo className="h-9 w-9" animated />
             <span className="text-lg font-bold tracking-tight text-slate-900 dark:text-white">
               LockIN
@@ -402,31 +662,70 @@ export default function App() {
           >
             <a
               href="#features"
+              onClick={(e) => {
+                e.preventDefault()
+                navigateHomeSection('features')
+              }}
               className="transition hover:text-slate-900 dark:hover:text-white"
             >
               Features
             </a>
             <a
               href="#exam-corner"
+              onClick={(e) => {
+                e.preventDefault()
+                navigateHomeSection('exam-corner')
+              }}
               className="transition hover:text-slate-900 dark:hover:text-white"
             >
               Exam Corner
             </a>
             <a
               href="#install"
+              onClick={(e) => {
+                e.preventDefault()
+                navigateHomeSection('install')
+              }}
               className="transition hover:text-slate-900 dark:hover:text-white"
             >
               How to Install
             </a>
             <a
               href="#release-notes"
+              onClick={(e) => {
+                e.preventDefault()
+                navigateHomeSection('release-notes')
+              }}
               className="transition hover:text-slate-900 dark:hover:text-white"
             >
               Release Notes
             </a>
+            <a
+              href="#contact"
+              onClick={(e) => {
+                e.preventDefault()
+                openContactPage()
+              }}
+              className={`transition hover:text-slate-900 dark:hover:text-white ${
+                page === 'contact' ? 'font-semibold text-blue-600 dark:text-emerald-400' : ''
+              }`}
+            >
+              Contact Us
+            </a>
           </nav>
 
           <div className="flex items-center gap-2.5">
+            <a
+              href="#contact"
+              onClick={(e) => {
+                e.preventDefault()
+                openContactPage()
+              }}
+              aria-label="Contact Us"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-slate-100/80 text-slate-600 transition hover:bg-slate-200/80 hover:text-slate-900 active:scale-95 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white md:hidden"
+            >
+              <Mail className="h-4 w-4" />
+            </a>
             <button
               type="button"
               onClick={() => setDark((prev) => !prev)}
@@ -450,6 +749,10 @@ export default function App() {
       </header>
 
       <main className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6">
+        {page === 'contact' ? (
+          <ContactUsView onBack={() => navigateHomeSection('top')} />
+        ) : (
+          <>
         {/* Hero Section with Staggered Entrance */}
         <section className="mx-auto flex max-w-3xl flex-col items-center pb-16 pt-12 text-center sm:pb-24 sm:pt-18">
           <div
@@ -632,63 +935,47 @@ export default function App() {
           </div>
         </section>
 
-        {/* Offline-First Workflow & Tiered Cloud Storage */}
-        <section ref={storageRef} className="py-6 sm:py-10">
+        {/* Offline-First Core + Online Exam Corner Overview */}
+        <section ref={overviewRef} className="py-6 sm:py-10">
           <div
-            className={`rounded-3xl border border-slate-200/90 bg-white/90 p-6 shadow-sm transition-all duration-500 ease-out dark:border-slate-800/90 dark:bg-slate-900/75 sm:p-8 ${
-              storageVisible ? 'translate-y-0 opacity-100' : 'translate-y-6 opacity-0'
+            className={`grid gap-6 md:grid-cols-2 transition-all duration-500 ease-out ${
+              overviewVisible ? 'translate-y-0 opacity-100' : 'translate-y-6 opacity-0'
             }`}
           >
-            <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
-              <div className="max-w-2xl">
-                <div className="flex items-center gap-2.5">
-                  <div className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
-                    <HardDrive className="h-4 w-4" />
-                  </div>
-                  <div>
-                    <h2 className="text-lg font-bold text-slate-900 dark:text-white">
-                      Offline-First Study + Tiered Cloud PDF Storage
-                    </h2>
-                    <p className="text-xs text-slate-500 dark:text-slate-400">
-                      Local IndexedDB speed for daily study • 800 MB total Supabase PDF pool
-                    </p>
-                  </div>
-                </div>
-                <p className="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-                  Your focus timer, syllabus, PYQ logs, and Revision Vault PDFs run 100% offline in
-                  local storage. When online, Firebase syncs your study progress and Supabase
-                  Storage preserves your PDFs across an{' '}
-                  <strong className="font-semibold text-slate-800 dark:text-slate-200">
-                    800 MB total pool
-                  </strong>
-                  :
-                </p>
-              </div>
-            </div>
-
-            <div className="mt-6 grid gap-4 sm:grid-cols-3">
-              {STORAGE_TIERS.map((item) => (
+            {ARCHITECTURE_OVERVIEW.map((block) => {
+              const Icon = block.icon
+              return (
                 <div
-                  key={item.tier}
-                  className="rounded-2xl border border-slate-200/80 bg-slate-50/75 p-4 dark:border-slate-800/80 dark:bg-slate-950/50"
+                  key={block.title}
+                  className="rounded-3xl border border-slate-200/90 bg-white/90 p-6 shadow-sm dark:border-slate-800/90 dark:bg-slate-900/75 sm:p-8"
                 >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                      {item.tier}
-                    </span>
-                    <span className="rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
-                      {item.capacity}
-                    </span>
+                  <div className="flex items-center gap-3">
+                    <div
+                      className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br ${block.accent}`}
+                    >
+                      <Icon className="h-5 w-5" />
+                    </div>
+                    <div>
+                      <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                        {block.badge}
+                      </span>
+                      <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+                        {block.title}
+                      </h2>
+                    </div>
                   </div>
-                  <p className="mt-2 text-xl font-bold text-slate-900 dark:text-white">
-                    {item.quota}
-                  </p>
-                  <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
-                    {item.note}
-                  </p>
+
+                  <ul className="mt-5 space-y-2.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                    {block.points.map((point) => (
+                      <li key={point} className="flex items-start gap-2.5">
+                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" />
+                        <span>{point}</span>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
-              ))}
-            </div>
+              )
+            })}
           </div>
         </section>
 
@@ -807,6 +1094,8 @@ export default function App() {
             </div>
           </div>
         </section>
+          </>
+        )}
       </main>
 
       {/* Clean Footer */}
@@ -815,6 +1104,16 @@ export default function App() {
           <p className="font-medium">LockIN • Built by Pratim for JEE Aspirants</p>
 
           <div className="flex items-center gap-5">
+            <a
+              href="#contact"
+              onClick={(e) => {
+                e.preventDefault()
+                openContactPage()
+              }}
+              className="inline-flex items-center gap-1 transition hover:text-slate-900 dark:hover:text-white"
+            >
+              Contact Us
+            </a>
             <a
               href="https://github.com/pratimpramanik929-ctrl/lockin-app"
               target="_blank"
@@ -826,6 +1125,10 @@ export default function App() {
             </a>
             <a
               href="#top"
+              onClick={(e) => {
+                e.preventDefault()
+                navigateHomeSection('top')
+              }}
               className="inline-flex items-center gap-1 transition hover:text-slate-900 dark:hover:text-white"
             >
               Back to top
