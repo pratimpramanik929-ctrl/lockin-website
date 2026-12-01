@@ -10,3 +10,172 @@
     -moz-osx-font-smoothing: grayscale;
   }
 }
+
+/* 1. Ambient Floating Focus Orbs & Precision Reticle */
+@keyframes orb-drift-a {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(36px, -24px, 0) scale(1.08);
+  }
+}
+
+@keyframes orb-drift-b {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-32px, 28px, 0) scale(0.94);
+  }
+}
+
+@keyframes reticle-spin {
+  from {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+@keyframes reticle-spin-reverse {
+  from {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+  to {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+}
+
+/* 2. Animated LockIN Logo & Staggered Hero Entrance */
+@keyframes bar-grow {
+  0% {
+    transform: scaleY(0.15);
+    opacity: 0;
+  }
+  100% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+@keyframes crown-float {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+    filter: drop-shadow(0 0 0px rgba(245, 158, 11, 0));
+  }
+  50% {
+    transform: translate3d(0, -2.5px, 0);
+    filter: drop-shadow(0 0 6px rgba(245, 158, 11, 0.55));
+  }
+}
+
+@keyframes fade-up {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* 3. Primary CTA Light-Sweep Shimmer */
+@keyframes cta-shimmer {
+  0% {
+    transform: translate3d(-120%, 0, 0) skewX(-20deg);
+  }
+  45%, 100% {
+    transform: translate3d(240%, 0, 0) skewX(-20deg);
+  }
+}
+
+/* Utility animation classes */
+.animate-orb-a {
+  animation: orb-drift-a 14s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-orb-b {
+  animation: orb-drift-b 18s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-reticle-slow {
+  animation: reticle-spin 55s linear infinite;
+  will-change: transform;
+}
+
+.animate-reticle-reverse {
+  animation: reticle-spin-reverse 40s linear infinite;
+  will-change: transform;
+}
+
+.animate-bar-1 {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: bar-grow 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+}
+
+.animate-bar-2 {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: bar-grow 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.22s both;
+}
+
+.animate-bar-3 {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: bar-grow 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.34s both;
+}
+
+.animate-crown {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: crown-float 3.4s ease-in-out 0.45s infinite;
+}
+
+.animate-fade-up {
+  animation: fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+
+.animate-cta-shimmer {
+  animation: cta-shimmer 4.2s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* Precision focus grid mask */
+.focus-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(148, 163, 184, 0.11) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.11) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 42%, #000 35%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 42%, #000 35%, transparent 100%);
+}
+
+/* Respect user reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-orb-a,
+  .animate-orb-b,
+  .animate-reticle-slow,
+  .animate-reticle-reverse,
+  .animate-bar-1,
+  .animate-bar-2,
+  .animate-bar-3,
+  .animate-crown,
+  .animate-fade-up,
+  .animate-cta-shimmer,
+  .animate-ping {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

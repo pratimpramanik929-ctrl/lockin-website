@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   ArrowUp,
   BarChart3,
   BookOpenCheck,
   CheckCircle2,
+  ChevronDown,
   Cloud,
   Download,
   ExternalLink,
@@ -90,7 +91,29 @@ const INSTALL_STEPS = [
   },
 ]
 
-function LockInLogo({ className = 'h-9 w-9' }) {
+function useInView(options = { threshold: 0.12 }) {
+  const ref = useRef(null)
+  const [inView, setInView] = useState(() => typeof IntersectionObserver === 'undefined')
+
+  useEffect(() => {
+    const node = ref.current
+    if (!node || typeof IntersectionObserver === 'undefined') return
+
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        setInView(true)
+        observer.disconnect()
+      }
+    }, options)
+
+    observer.observe(node)
+    return () => observer.disconnect()
+  }, [options])
+
+  return [ref, inView]
+}
+
+function LockInLogo({ className = 'h-9 w-9', animated = false }) {
   return (
     <svg
       viewBox="0 0 120 120"
@@ -109,11 +132,87 @@ function LockInLogo({ className = 'h-9 w-9' }) {
         strokeWidth="2"
       />
       <path d="M29 33h13v43h25v13H29V33z" fill="#1E293B" />
-      <rect x="72" y="65" width="9" height="24" rx="4.5" fill="#3B82F6" />
-      <rect x="84" y="53" width="9" height="36" rx="4.5" fill="#14B8A6" />
-      <rect x="96" y="40" width="9" height="49" rx="4.5" fill="#10B981" />
-      <path d="M75 34l6-9.5 7 5.5 7-5.5L101 34H75z" fill="#F59E0B" />
+      <rect
+        x="72"
+        y="65"
+        width="9"
+        height="24"
+        rx="4.5"
+        fill="#3B82F6"
+        className={animated ? 'animate-bar-1' : undefined}
+      />
+      <rect
+        x="84"
+        y="53"
+        width="9"
+        height="36"
+        rx="4.5"
+        fill="#14B8A6"
+        className={animated ? 'animate-bar-2' : undefined}
+      />
+      <rect
+        x="96"
+        y="40"
+        width="9"
+        height="49"
+        rx="4.5"
+        fill="#10B981"
+        className={animated ? 'animate-bar-3' : undefined}
+      />
+      <path
+        d="M75 34l6-9.5 7 5.5 7-5.5L101 34H75z"
+        fill="#F59E0B"
+        className={animated ? 'animate-crown' : undefined}
+      />
     </svg>
+  )
+}
+
+function FeatureCard({ feature, index, visible }) {
+  const cardRef = useRef(null)
+  const Icon = feature.icon
+
+  function handleMouseMove(e) {
+    const el = cardRef.current
+    if (!el) return
+    const rect = el.getBoundingClientRect()
+    el.style.setProperty('--mx', `${e.clientX - rect.left}px`)
+    el.style.setProperty('--my', `${e.clientY - rect.top}px`)
+  }
+
+  return (
+    <article
+      ref={cardRef}
+      onMouseMove={handleMouseMove}
+      style={{ transitionDelay: `${index * 80}ms` }}
+      className={`group relative overflow-hidden rounded-3xl border border-slate-200/90 bg-white/90 p-6 shadow-sm transition-all duration-500 ease-out hover:-translate-y-1 hover:border-emerald-500/40 hover:shadow-lg hover:shadow-emerald-500/5 dark:border-slate-800/90 dark:bg-slate-900/75 dark:hover:border-emerald-400/40 ${
+        visible ? 'translate-y-0 opacity-100' : 'translate-y-6 opacity-0'
+      }`}
+    >
+      {/* Interactive cursor spotlight glow */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+        style={{
+          background:
+            'radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), rgba(16, 185, 129, 0.12), transparent 70%)',
+        }}
+      />
+
+      <div className="relative z-10">
+        <div
+          className={`inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br transition-transform duration-300 ease-out group-hover:rotate-3 group-hover:scale-110 ${feature.accent}`}
+        >
+          <Icon className="h-5 w-5" />
+        </div>
+        <h3 className="mt-4 text-base font-semibold text-slate-900 dark:text-white">
+          {feature.title}
+        </h3>
+        <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+          {feature.description}
+        </p>
+      </div>
+    </article>
   )
 }
 
@@ -131,6 +230,10 @@ function formatNotes(notes) {
 export default function App() {
   const [dark, setDark] = useState(true)
   const [release, setRelease] = useState(FALLBACK_RELEASE)
+  const [notesOpen, setNotesOpen] = useState(true)
+
+  const [featuresRef, featuresVisible] = useInView()
+  const [bottomRef, bottomVisible] = useInView()
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', dark)
@@ -167,19 +270,27 @@ export default function App() {
   return (
     <div
       id="top"
-      className="relative min-h-screen bg-slate-50 text-slate-900 transition-colors duration-300 dark:bg-slate-950 dark:text-slate-100"
+      className="relative min-h-screen overflow-x-clip bg-slate-50 text-slate-900 transition-colors duration-300 dark:bg-slate-950 dark:text-slate-100"
     >
-      {/* Ambient background glows */}
+      {/* 1. Ambient Floating Focus Orbs & Precision Reticle Mesh */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-x-0 -top-40 z-0 mx-auto h-96 max-w-3xl rounded-full bg-gradient-to-r from-blue-500/15 via-teal-500/10 to-emerald-500/15 blur-3xl dark:from-blue-500/15 dark:via-emerald-500/10 dark:to-teal-500/15"
-      />
+        className="pointer-events-none absolute inset-x-0 top-0 z-0 h-[680px] overflow-hidden"
+      >
+        <div className="focus-grid-bg absolute inset-0" />
+        <div className="animate-orb-a absolute left-1/4 top-10 h-72 w-72 -translate-x-1/2 rounded-full bg-cyan-500/15 blur-3xl dark:bg-cyan-500/15" />
+        <div className="animate-orb-b absolute right-1/4 top-24 h-80 w-80 translate-x-1/2 rounded-full bg-emerald-500/15 blur-3xl dark:bg-emerald-500/15" />
+
+        {/* Orbital precision reticle rings */}
+        <div className="animate-reticle-slow absolute left-1/2 top-[44%] h-[520px] w-[520px] rounded-full border border-dashed border-slate-400/20 dark:border-slate-700/35" />
+        <div className="animate-reticle-reverse absolute left-1/2 top-[44%] h-[360px] w-[360px] rounded-full border border-slate-400/15 dark:border-emerald-500/15" />
+      </div>
 
       {/* Sticky Glass Top Navbar */}
       <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-white/80 backdrop-blur-xl transition-colors duration-300 dark:border-slate-800/80 dark:bg-slate-950/80">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <a href="#top" className="flex items-center gap-2.5">
-            <LockInLogo className="h-9 w-9" />
+            <LockInLogo className="h-9 w-9" animated />
             <span className="text-lg font-bold tracking-tight text-slate-900 dark:text-white">
               LockIN
             </span>
@@ -214,7 +325,7 @@ export default function App() {
               type="button"
               onClick={() => setDark((prev) => !prev)}
               aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-slate-100/80 text-slate-600 transition hover:bg-slate-200/80 hover:text-slate-900 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-slate-100/80 text-slate-600 transition hover:bg-slate-200/80 hover:text-slate-900 active:scale-95 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
             >
               {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </button>
@@ -233,49 +344,81 @@ export default function App() {
       </header>
 
       <main className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6">
-        {/* Hero Section */}
-        <section className="mx-auto flex max-w-3xl flex-col items-center pb-16 pt-14 text-center sm:pb-24 sm:pt-20">
-          <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-3.5 py-1 text-xs font-medium text-emerald-700 dark:border-emerald-400/25 dark:bg-emerald-400/10 dark:text-emerald-300">
-            <span className="h-2 w-2 rounded-full bg-emerald-500" />
+        {/* Hero Section with Staggered Entrance */}
+        <section className="mx-auto flex max-w-3xl flex-col items-center pb-16 pt-12 text-center sm:pb-24 sm:pt-18">
+          <div
+            style={{ animationDelay: '40ms' }}
+            className="animate-fade-up mb-5"
+          >
+            <LockInLogo className="h-16 w-16" animated />
+          </div>
+
+          {/* 5. Animated Live Status Sonar Pulse */}
+          <div
+            style={{ animationDelay: '100ms' }}
+            className="animate-fade-up inline-flex items-center gap-2 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-3.5 py-1 text-xs font-medium text-emerald-700 backdrop-blur-sm dark:border-emerald-400/25 dark:bg-emerald-400/10 dark:text-emerald-300"
+          >
+            <span className="relative flex h-2 w-2">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+            </span>
             v{release.version} • Android 8.0+ • Offline-First
           </div>
 
-          <h1 className="mt-6 text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-5xl md:text-6xl">
+          <h1
+            style={{ animationDelay: '180ms' }}
+            className="animate-fade-up mt-6 text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-5xl md:text-6xl"
+          >
             Lock In Your JEE Rank.{' '}
             <span className="bg-gradient-to-r from-blue-500 via-teal-400 to-emerald-400 bg-clip-text text-transparent">
               Zero Distractions.
             </span>
           </h1>
 
-          <p className="mt-5 max-w-2xl text-base leading-relaxed text-slate-600 dark:text-slate-300 sm:text-lg">
+          <p
+            style={{ animationDelay: '260ms' }}
+            className="animate-fade-up mt-5 max-w-2xl text-base leading-relaxed text-slate-600 dark:text-slate-300 sm:text-lg"
+          >
             An offline-first JEE Main &amp; Advanced preparation command center built for serious
             aspirants—combining a timestamp-accurate focus timer, binaural study audio, official
             2027 syllabus &amp; PYQ tracking, mock test analytics, and hybrid cloud backup.
           </p>
 
-          <div className="mt-8 flex w-full flex-col items-center justify-center gap-3 sm:w-auto sm:flex-row">
+          {/* 3. Interactive CTA Shimmer & Magnetic Hover Micro-Interactions */}
+          <div
+            style={{ animationDelay: '340ms' }}
+            className="animate-fade-up mt-8 flex w-full flex-col items-center justify-center gap-3 sm:w-auto sm:flex-row"
+          >
             <a
               href={release.apkUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex w-full items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-r from-blue-600 to-emerald-500 px-7 py-4 text-sm font-semibold text-white shadow-xl shadow-blue-600/25 transition hover:brightness-110 active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 sm:w-auto sm:text-base"
+              className="group relative inline-flex w-full items-center justify-center gap-2.5 overflow-hidden rounded-2xl bg-gradient-to-r from-blue-600 to-emerald-500 px-7 py-4 text-sm font-semibold text-white shadow-xl shadow-blue-600/25 transition duration-200 hover:-translate-y-0.5 hover:shadow-2xl hover:shadow-emerald-500/25 hover:brightness-110 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 sm:w-auto sm:text-base"
             >
-              <Download className="h-5 w-5" />
-              Download LockIN APK (v{release.version})
+              {/* Continuous light-sweep shimmer */}
+              <span
+                aria-hidden="true"
+                className="animate-cta-shimmer pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/30 to-transparent"
+              />
+              <Download className="relative z-10 h-5 w-5 transition-transform duration-200 group-hover:translate-y-0.5" />
+              <span className="relative z-10">Download LockIN APK (v{release.version})</span>
             </a>
 
             <a
               href={release.backupApkUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex w-full items-center justify-center gap-2 rounded-2xl border border-slate-300 bg-white/80 px-6 py-4 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900/80 dark:text-slate-200 dark:hover:bg-slate-800 sm:w-auto sm:text-base"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-2xl border border-slate-300 bg-white/80 px-6 py-4 text-sm font-semibold text-slate-700 shadow-sm backdrop-blur-sm transition duration-200 hover:-translate-y-0.5 hover:bg-slate-100 active:scale-[0.98] dark:border-slate-700 dark:bg-slate-900/80 dark:text-slate-200 dark:hover:bg-slate-800 sm:w-auto sm:text-base"
             >
               Direct Mirror APK
               <ExternalLink className="h-4 w-4 text-slate-400" />
             </a>
           </div>
 
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs font-medium text-slate-500 dark:text-slate-400 sm:text-sm">
+          <div
+            style={{ animationDelay: '420ms' }}
+            className="animate-fade-up mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs font-medium text-slate-500 dark:text-slate-400 sm:text-sm"
+          >
             <span className="inline-flex items-center gap-1.5">
               <CheckCircle2 className="h-4 w-4 text-emerald-500" />
               100% Free
@@ -291,8 +434,8 @@ export default function App() {
           </div>
         </section>
 
-        {/* Core Features 6-Card Grid */}
-        <section id="features" className="scroll-mt-24 py-12 sm:py-16">
+        {/* 4. Scroll-Triggered Core Features 6-Card Grid */}
+        <section id="features" ref={featuresRef} className="scroll-mt-24 py-12 sm:py-16">
           <div className="mx-auto max-w-2xl text-center">
             <p className="text-xs font-semibold uppercase tracking-widest text-blue-600 dark:text-emerald-400">
               Built for Deep JEE Preparation
@@ -307,39 +450,33 @@ export default function App() {
           </div>
 
           <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {FEATURES.map((feature) => {
-              const Icon = feature.icon
-              return (
-                <article
-                  key={feature.title}
-                  className="group rounded-3xl border border-slate-200/90 bg-white/90 p-6 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md dark:border-slate-800/90 dark:bg-slate-900/75 dark:hover:border-slate-700"
-                >
-                  <div
-                    className={`inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br ${feature.accent}`}
-                  >
-                    <Icon className="h-5 w-5" />
-                  </div>
-                  <h3 className="mt-4 text-base font-semibold text-slate-900 dark:text-white">
-                    {feature.title}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-                    {feature.description}
-                  </p>
-                </article>
-              )
-            })}
+            {FEATURES.map((feature, index) => (
+              <FeatureCard
+                key={feature.title}
+                feature={feature}
+                index={index}
+                visible={featuresVisible}
+              />
+            ))}
           </div>
         </section>
 
-        {/* Live Release Notes & 3-Step Android Install Guide */}
-        <section className="py-12 sm:py-16">
+        {/* Live Release Notes (Smooth Accordion) & 3-Step Android Install Guide */}
+        <section ref={bottomRef} className="py-12 sm:py-16">
           <div className="grid gap-6 lg:grid-cols-2">
-            {/* Release Notes Card */}
+            {/* 5. Release Notes Card with Smooth Accordion Transition */}
             <div
               id="release-notes"
-              className="scroll-mt-24 rounded-3xl border border-slate-200/90 bg-white/90 p-6 shadow-sm dark:border-slate-800/90 dark:bg-slate-900/75 sm:p-8"
+              className={`scroll-mt-24 rounded-3xl border border-slate-200/90 bg-white/90 p-6 shadow-sm transition-all duration-500 ease-out dark:border-slate-800/90 dark:bg-slate-900/75 sm:p-8 ${
+                bottomVisible ? 'translate-y-0 opacity-100' : 'translate-y-6 opacity-0'
+              }`}
             >
-              <div className="flex items-center justify-between gap-3">
+              <button
+                type="button"
+                onClick={() => setNotesOpen((prev) => !prev)}
+                aria-expanded={notesOpen}
+                className="flex w-full items-center justify-between gap-3 text-left"
+              >
                 <div className="flex items-center gap-2.5">
                   <div className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-amber-500/10 text-amber-500">
                     <Sparkles className="h-4 w-4" />
@@ -353,32 +490,51 @@ export default function App() {
                     </p>
                   </div>
                 </div>
-                <span className="rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
-                  v{release.version}
-                </span>
-              </div>
 
-              {noteLines.length > 0 ? (
-                <ul className="mt-6 space-y-2.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-                  {noteLines.map((line, idx) => (
-                    <li key={idx} className="flex items-start gap-2.5">
-                      <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500" />
-                      <span>{line}</span>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="mt-6 text-sm text-slate-500 dark:text-slate-400">
-                  Latest build v{release.version} is ready for download via AppDropper or the direct
-                  GitHub mirror.
-                </p>
-              )}
+                <div className="flex items-center gap-2">
+                  <span className="rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+                    v{release.version}
+                  </span>
+                  <ChevronDown
+                    className={`h-4 w-4 text-slate-400 transition-transform duration-300 ${
+                      notesOpen ? 'rotate-180' : ''
+                    }`}
+                  />
+                </div>
+              </button>
+
+              <div
+                className={`grid transition-all duration-300 ease-out ${
+                  notesOpen ? 'mt-5 grid-rows-[1fr] opacity-100' : 'mt-0 grid-rows-[0fr] opacity-0'
+                }`}
+              >
+                <div className="overflow-hidden">
+                  {noteLines.length > 0 ? (
+                    <ul className="space-y-2.5 border-t border-slate-200/70 pt-4 text-sm leading-relaxed text-slate-600 dark:border-slate-800/80 dark:text-slate-300">
+                      {noteLines.map((line, idx) => (
+                        <li key={idx} className="flex items-start gap-2.5">
+                          <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500" />
+                          <span>{line}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="border-t border-slate-200/70 pt-4 text-sm text-slate-500 dark:border-slate-800/80 dark:text-slate-400">
+                      Latest build v{release.version} is ready for download via AppDropper or the
+                      direct GitHub mirror.
+                    </p>
+                  )}
+                </div>
+              </div>
             </div>
 
-            {/* 3-Step Android Install Guide */}
+            {/* 3-Step Android Install Guide with Staggered Reveal */}
             <div
               id="install"
-              className="scroll-mt-24 rounded-3xl border border-slate-200/90 bg-white/90 p-6 shadow-sm dark:border-slate-800/90 dark:bg-slate-900/75 sm:p-8"
+              style={{ transitionDelay: '120ms' }}
+              className={`scroll-mt-24 rounded-3xl border border-slate-200/90 bg-white/90 p-6 shadow-sm transition-all duration-500 ease-out dark:border-slate-800/90 dark:bg-slate-900/75 sm:p-8 ${
+                bottomVisible ? 'translate-y-0 opacity-100' : 'translate-y-6 opacity-0'
+              }`}
             >
               <div className="flex items-center gap-2.5">
                 <div className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-blue-500/10 text-blue-500 dark:text-blue-400">
@@ -395,8 +551,14 @@ export default function App() {
               </div>
 
               <ol className="mt-6 space-y-4">
-                {INSTALL_STEPS.map((item) => (
-                  <li key={item.step} className="flex items-start gap-3.5">
+                {INSTALL_STEPS.map((item, idx) => (
+                  <li
+                    key={item.step}
+                    style={{ transitionDelay: `${(idx + 2) * 90}ms` }}
+                    className={`flex items-start gap-3.5 transition-all duration-500 ease-out ${
+                      bottomVisible ? 'translate-x-0 opacity-100' : 'translate-x-3 opacity-0'
+                    }`}
+                  >
                     <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blue-600 to-emerald-500 text-xs font-bold text-white">
                       {item.step}
                     </span>
