@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import {
   ArrowUp,
   BarChart3,
@@ -114,56 +114,96 @@ function useInView(options = { threshold: 0.12 }) {
 }
 
 function LockInLogo({ className = 'h-9 w-9', animated = false }) {
+  const uid = useId().replace(/:/g, '')
+  const tileId = `lockin-tile-${uid}`
+  const bar1Id = `lockin-bar1-${uid}`
+  const bar2Id = `lockin-bar2-${uid}`
+  const bar3Id = `lockin-bar3-${uid}`
+
   return (
     <svg
-      viewBox="0 0 120 120"
+      viewBox="0 0 512 512"
       className={`${className} shrink-0 drop-shadow-sm`}
       fill="none"
       aria-label="LockIN logo"
     >
+      <defs>
+        <linearGradient id={tileId} x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#ffffff" />
+          <stop offset="55%" stopColor="#f8fafc" />
+          <stop offset="100%" stopColor="#ecfdf5" />
+        </linearGradient>
+        <linearGradient id={bar1Id} x1="214" y1="226" x2="214" y2="320" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#3b82f6" />
+          <stop offset="100%" stopColor="#2563eb" />
+        </linearGradient>
+        <linearGradient id={bar2Id} x1="266" y1="180" x2="266" y2="320" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#0284c7" />
+          <stop offset="100%" stopColor="#2563eb" />
+        </linearGradient>
+        <linearGradient id={bar3Id} x1="318" y1="132" x2="318" y2="320" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#10b981" />
+          <stop offset="100%" stopColor="#059669" />
+        </linearGradient>
+      </defs>
+
       <rect
-        x="4"
-        y="4"
-        width="112"
-        height="112"
-        rx="28"
-        fill="#FFFFFF"
-        stroke="rgba(148, 163, 184, 0.25)"
-        strokeWidth="2"
+        x="16"
+        y="16"
+        width="480"
+        height="480"
+        rx="116"
+        fill={`url(#${tileId})`}
+        stroke="#e2e8f0"
+        strokeWidth="6"
       />
-      <path d="M29 33h13v43h25v13H29V33z" fill="#1E293B" />
+
+      <path
+        d="M 154 138 V 364 H 356"
+        stroke="#0f172a"
+        strokeWidth="34"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+
       <rect
-        x="72"
-        y="65"
-        width="9"
-        height="24"
-        rx="4.5"
-        fill="#3B82F6"
+        x="214"
+        y="226"
+        width="34"
+        height="94"
+        rx="13"
+        fill={`url(#${bar1Id})`}
         className={animated ? 'animate-bar-1' : undefined}
       />
       <rect
-        x="84"
-        y="53"
-        width="9"
-        height="36"
-        rx="4.5"
-        fill="#14B8A6"
+        x="266"
+        y="180"
+        width="34"
+        height="140"
+        rx="13"
+        fill={`url(#${bar2Id})`}
         className={animated ? 'animate-bar-2' : undefined}
       />
       <rect
-        x="96"
-        y="40"
-        width="9"
-        height="49"
-        rx="4.5"
-        fill="#10B981"
+        x="318"
+        y="132"
+        width="34"
+        height="188"
+        rx="13"
+        fill={`url(#${bar3Id})`}
         className={animated ? 'animate-bar-3' : undefined}
       />
-      <path
-        d="M75 34l6-9.5 7 5.5 7-5.5L101 34H75z"
-        fill="#F59E0B"
-        className={animated ? 'animate-crown' : undefined}
-      />
+
+      <g className={animated ? 'animate-crown' : undefined}>
+        <path
+          d="M 308 110 L 314 76 L 328 91 L 335 68 L 342 91 L 356 76 L 362 110 Z"
+          fill="#f59e0b"
+          stroke="#b45309"
+          strokeWidth="3"
+          strokeLinejoin="round"
+        />
+        <rect x="311" y="110" width="48" height="6" rx="3" fill="#f59e0b" />
+      </g>
     </svg>
   )
 }
