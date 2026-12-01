@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react'
+import AdminInboxView from './AdminInboxView'
 import {
   AlertCircle,
   ArrowLeft,
@@ -549,11 +550,16 @@ function ContactUsView({ onBack }) {
   )
 }
 
+function resolvePageFromHash() {
+  if (typeof window === 'undefined') return 'home'
+  if (window.location.hash === '#contact') return 'contact'
+  if (window.location.hash === '#admin') return 'admin'
+  return 'home'
+}
+
 export default function App() {
   const [dark, setDark] = useState(true)
-  const [page, setPage] = useState(() =>
-    typeof window !== 'undefined' && window.location.hash === '#contact' ? 'contact' : 'home',
-  )
+  const [page, setPage] = useState(resolvePageFromHash)
   const [release, setRelease] = useState(FALLBACK_RELEASE)
   const [notesOpen, setNotesOpen] = useState(true)
 
@@ -564,7 +570,7 @@ export default function App() {
 
   useEffect(() => {
     function handleHashChange() {
-      setPage(window.location.hash === '#contact' ? 'contact' : 'home')
+      setPage(resolvePageFromHash())
     }
     window.addEventListener('hashchange', handleHashChange)
     return () => window.removeEventListener('hashchange', handleHashChange)
@@ -573,6 +579,12 @@ export default function App() {
   function openContactPage() {
     setPage('contact')
     window.history.pushState(null, '', '#contact')
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  function openAdminPage() {
+    setPage('admin')
+    window.history.pushState(null, '', '#admin')
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
@@ -751,6 +763,12 @@ export default function App() {
       <main className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6">
         {page === 'contact' ? (
           <ContactUsView onBack={() => navigateHomeSection('top')} />
+        ) : page === 'admin' ? (
+          <AdminInboxView
+            supabaseUrl={SUPABASE_URL}
+            supabaseAnonKey={SUPABASE_ANON_KEY}
+            onBack={() => navigateHomeSection('top')}
+          />
         ) : (
           <>
         {/* Hero Section with Staggered Entrance */}
@@ -1113,6 +1131,16 @@ export default function App() {
               className="inline-flex items-center gap-1 transition hover:text-slate-900 dark:hover:text-white"
             >
               Contact Us
+            </a>
+            <a
+              href="#admin"
+              onClick={(e) => {
+                e.preventDefault()
+                openAdminPage()
+              }}
+              className="inline-flex items-center gap-1 transition hover:text-slate-900 dark:hover:text-white"
+            >
+              Admin
             </a>
             <a
               href="https://github.com/pratimpramanik929-ctrl/lockin-app"
