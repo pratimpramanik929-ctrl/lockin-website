@@ -5,15 +5,21 @@ import {
   BookOpenCheck,
   CheckCircle2,
   ChevronDown,
+  Clock,
   Cloud,
   Download,
   ExternalLink,
   FolderLock,
+  HardDrive,
+  Layers,
+  ListChecks,
+  MonitorCheck,
   Moon,
   ShieldCheck,
   Smartphone,
   Sparkles,
   Sun,
+  Target,
   Timer,
 } from 'lucide-react'
 
@@ -21,7 +27,7 @@ const VERSION_ENDPOINT =
   'https://raw.githubusercontent.com/pratimpramanik929-ctrl/version.json/refs/heads/main/version.json'
 
 const FALLBACK_RELEASE = {
-  version: '12.5.5',
+  version: '12.5.1',
   apkUrl: 'https://appdropper.io/lockin',
   backupApkUrl:
     'https://github.com/pratimpramanik929-ctrl/lockin-app/releases/latest/download/app-debug.apk',
@@ -60,7 +66,7 @@ const FEATURES = [
   {
     title: 'Hybrid Cloud Sync (Firebase + Supabase)',
     description:
-      'Automatic account sync across APK updates and devices—Firebase Auth & Firestore back up your progress while Supabase Storage preserves your PDFs.',
+      'Study 100% offline with local IndexedDB caching, while Firebase Auth & Firestore sync progress and Supabase Storage backs up PDFs across APK updates.',
     icon: Cloud,
     accent: 'from-sky-500/15 to-emerald-500/15 text-sky-600 dark:text-sky-400',
   },
@@ -70,6 +76,58 @@ const FEATURES = [
       "Glanceable Regain-style home-screen widget displaying today's study minutes, daily target ring, and days remaining to JEE.",
     icon: Smartphone,
     accent: 'from-teal-500/15 to-emerald-500/15 text-teal-600 dark:text-teal-400',
+  },
+]
+
+const EXAM_CORNER_HIGHLIGHTS = [
+  {
+    title: 'Authentic NTA CBT Interface',
+    description:
+      'Full 5-state question palette (Not Visited, Not Answered, Answered, Marked for Review, Answered & Marked), live countdown timer, and +4 / -1 marking.',
+    icon: MonitorCheck,
+    accent: 'from-blue-500/15 to-indigo-500/15 text-blue-600 dark:text-blue-400',
+  },
+  {
+    title: '2022–2026 JEE Main PYQs',
+    description:
+      'Complete 2022–2026 JEE Main archive cleanly separated by Session 1 and Session 2 so you can target exact shifts and difficulty trends.',
+    icon: Layers,
+    accent: 'from-emerald-500/15 to-teal-500/15 text-emerald-600 dark:text-emerald-400',
+  },
+  {
+    title: 'Flexible Practice Modes',
+    description:
+      'Switch seamlessly between combined 3-hour full mocks, per-subject practice sessions, and focused per-topic drills.',
+    icon: Target,
+    accent: 'from-amber-500/15 to-orange-500/15 text-amber-600 dark:text-amber-400',
+  },
+  {
+    title: '1-Tap Mistake Log & Score Tracking',
+    description:
+      'Send any wrong or tricky question straight to your Mistake Notebook in one tap and track accuracy, speed, and 300-mark score trends.',
+    icon: ListChecks,
+    accent: 'from-cyan-500/15 to-emerald-500/15 text-cyan-600 dark:text-cyan-400',
+  },
+]
+
+const STORAGE_TIERS = [
+  {
+    tier: 'Reserved Primary',
+    quota: '400 MB',
+    capacity: '1 account',
+    note: 'Dedicated high-quota vault for heavy PDF notes & formula sheets',
+  },
+  {
+    tier: 'Standard Tier',
+    quota: '100 MB each',
+    capacity: 'Up to 2 users',
+    note: '200 MB combined allocation for multi-folder revision packs',
+  },
+  {
+    tier: 'Starter Tier',
+    quota: '25 MB each',
+    capacity: 'Up to 8 users',
+    note: '200 MB combined allocation for essential PDFs & schedules',
   },
 ]
 
@@ -273,6 +331,8 @@ export default function App() {
   const [notesOpen, setNotesOpen] = useState(true)
 
   const [featuresRef, featuresVisible] = useInView()
+  const [examRef, examVisible] = useInView()
+  const [storageRef, storageVisible] = useInView()
   const [bottomRef, bottomVisible] = useInView()
 
   useEffect(() => {
@@ -345,6 +405,12 @@ export default function App() {
               className="transition hover:text-slate-900 dark:hover:text-white"
             >
               Features
+            </a>
+            <a
+              href="#exam-corner"
+              className="transition hover:text-slate-900 dark:hover:text-white"
+            >
+              Exam Corner
             </a>
             <a
               href="#install"
@@ -498,6 +564,131 @@ export default function App() {
                 visible={featuresVisible}
               />
             ))}
+          </div>
+        </section>
+
+        {/* Exam Corner Section (NTA CBT & 2022–2026 PYQs) */}
+        <section id="exam-corner" ref={examRef} className="scroll-mt-24 py-12 sm:py-16">
+          <div className="rounded-3xl border border-slate-200/90 bg-white/90 p-6 shadow-sm dark:border-slate-800/90 dark:bg-slate-900/75 sm:p-10">
+            <div className="flex flex-col justify-between gap-4 border-b border-slate-200/80 pb-6 dark:border-slate-800/80 md:flex-row md:items-end">
+              <div className="max-w-2xl">
+                <div className="inline-flex items-center gap-2 rounded-full border border-blue-500/25 bg-blue-500/10 px-3 py-1 text-xs font-semibold text-blue-700 dark:border-blue-400/25 dark:bg-blue-400/10 dark:text-blue-300">
+                  <Clock className="h-3.5 w-3.5" />
+                  100% Online Exam Corner • NTA CBT Simulator
+                </div>
+                <h2 className="mt-3 text-2xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-3xl">
+                  Exam Corner: NTA CBT &amp; 2022–2026 PYQs
+                </h2>
+                <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400 sm:text-base">
+                  Practice in a realistic NTA Computer-Based Test environment with 2022–2026 JEE
+                  Main PYQs separated by <strong className="font-semibold text-slate-800 dark:text-slate-200">Session 1</strong> and{' '}
+                  <strong className="font-semibold text-slate-800 dark:text-slate-200">Session 2</strong>, plus instant Mistake Log integration.
+                </p>
+              </div>
+
+              <div className="flex flex-wrap gap-2 text-xs font-medium">
+                <span className="rounded-xl border border-slate-200 bg-slate-100/80 px-3 py-1.5 text-slate-700 dark:border-slate-800 dark:bg-slate-950/70 dark:text-slate-300">
+                  +4 / -1 Marking
+                </span>
+                <span className="rounded-xl border border-slate-200 bg-slate-100/80 px-3 py-1.5 text-slate-700 dark:border-slate-800 dark:bg-slate-950/70 dark:text-slate-300">
+                  5-State Palette
+                </span>
+                <span className="rounded-xl border border-slate-200 bg-slate-100/80 px-3 py-1.5 text-slate-700 dark:border-slate-800 dark:bg-slate-950/70 dark:text-slate-300">
+                  3h Mocks &amp; Topic Drills
+                </span>
+              </div>
+            </div>
+
+            <div className="mt-8 grid gap-5 sm:grid-cols-2">
+              {EXAM_CORNER_HIGHLIGHTS.map((item, idx) => {
+                const Icon = item.icon
+                return (
+                  <div
+                    key={item.title}
+                    style={{ transitionDelay: `${idx * 80}ms` }}
+                    className={`group rounded-2xl border border-slate-200/80 bg-slate-50/70 p-5 transition-all duration-500 ease-out hover:border-blue-500/35 dark:border-slate-800/80 dark:bg-slate-950/50 dark:hover:border-emerald-400/35 ${
+                      examVisible ? 'translate-y-0 opacity-100' : 'translate-y-5 opacity-0'
+                    }`}
+                  >
+                    <div className="flex items-start gap-3.5">
+                      <div
+                        className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br transition-transform duration-300 group-hover:scale-110 ${item.accent}`}
+                      >
+                        <Icon className="h-5 w-5" />
+                      </div>
+                      <div>
+                        <h3 className="text-sm font-semibold text-slate-900 dark:text-white sm:text-base">
+                          {item.title}
+                        </h3>
+                        <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400 sm:text-sm">
+                          {item.description}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* Offline-First Workflow & Tiered Cloud Storage */}
+        <section ref={storageRef} className="py-6 sm:py-10">
+          <div
+            className={`rounded-3xl border border-slate-200/90 bg-white/90 p-6 shadow-sm transition-all duration-500 ease-out dark:border-slate-800/90 dark:bg-slate-900/75 sm:p-8 ${
+              storageVisible ? 'translate-y-0 opacity-100' : 'translate-y-6 opacity-0'
+            }`}
+          >
+            <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
+              <div className="max-w-2xl">
+                <div className="flex items-center gap-2.5">
+                  <div className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                    <HardDrive className="h-4 w-4" />
+                  </div>
+                  <div>
+                    <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+                      Offline-First Study + Tiered Cloud PDF Storage
+                    </h2>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                      Local IndexedDB speed for daily study • 800 MB total Supabase PDF pool
+                    </p>
+                  </div>
+                </div>
+                <p className="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+                  Your focus timer, syllabus, PYQ logs, and Revision Vault PDFs run 100% offline in
+                  local storage. When online, Firebase syncs your study progress and Supabase
+                  Storage preserves your PDFs across an{' '}
+                  <strong className="font-semibold text-slate-800 dark:text-slate-200">
+                    800 MB total pool
+                  </strong>
+                  :
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-6 grid gap-4 sm:grid-cols-3">
+              {STORAGE_TIERS.map((item) => (
+                <div
+                  key={item.tier}
+                  className="rounded-2xl border border-slate-200/80 bg-slate-50/75 p-4 dark:border-slate-800/80 dark:bg-slate-950/50"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                      {item.tier}
+                    </span>
+                    <span className="rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+                      {item.capacity}
+                    </span>
+                  </div>
+                  <p className="mt-2 text-xl font-bold text-slate-900 dark:text-white">
+                    {item.quota}
+                  </p>
+                  <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+                    {item.note}
+                  </p>
+                </div>
+              ))}
+            </div>
           </div>
         </section>
 
