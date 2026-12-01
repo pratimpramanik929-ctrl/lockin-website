@@ -10,7 +10,14 @@ import {
   signOut,
 } from 'firebase/auth'
 
-export const ADMIN_UID = '7t2MiZtWnNpXAwvJpsPL2Fb5r5kt2'
+export const ADMIN_UIDS = [
+  '7t2MiZtwNpXAwvJpsPL2Fb5r5kt2',
+  '7t2MiZtWnNpXAwvJpsPL2Fb5r5kt2',
+]
+
+export function isAuthorizedAdmin(user) {
+  return Boolean(user && ADMIN_UIDS.includes(user.uid))
+}
 
 const firebaseConfig = {
   apiKey: import.meta.env?.VITE_FIREBASE_API_KEY || 'AIzaSyDBje0rVqzWs47wZaE9tI7U2ceqjzbc5Hs',

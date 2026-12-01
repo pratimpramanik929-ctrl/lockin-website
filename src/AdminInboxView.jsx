@@ -10,9 +10,9 @@ import {
   ShieldAlert,
 } from 'lucide-react'
 import {
-  ADMIN_UID,
   auth,
   googleProvider,
+  isAuthorizedAdmin,
   onAuthStateChanged,
   signInWithEmailAndPassword,
   signInWithPopup,
@@ -47,7 +47,7 @@ export default function AdminInboxView({ supabaseUrl, supabaseAnonKey, onBack })
 
   const fetchMessages = useCallback(
     async (firebaseUser) => {
-      if (!firebaseUser || firebaseUser.uid !== ADMIN_UID) return
+      if (!isAuthorizedAdmin(firebaseUser)) return
       setLoadingMsgs(true)
       setMsgError('')
 
@@ -89,7 +89,7 @@ export default function AdminInboxView({ supabaseUrl, supabaseAnonKey, onBack })
     const unsub = onAuthStateChanged(auth, (firebaseUser) => {
       setUser(firebaseUser)
       setAuthReady(true)
-      if (firebaseUser && firebaseUser.uid === ADMIN_UID) {
+      if (isAuthorizedAdmin(firebaseUser)) {
         fetchMessages(firebaseUser)
       } else {
         setMessages([])
@@ -136,7 +136,7 @@ export default function AdminInboxView({ supabaseUrl, supabaseAnonKey, onBack })
     await signOut(auth)
   }
 
-  const isAuthorized = Boolean(user && user.uid === ADMIN_UID)
+  const isAuthorized = isAuthorizedAdmin(user)
 
   return (
     <section className="mx-auto max-w-3xl py-12 sm:py-16">
