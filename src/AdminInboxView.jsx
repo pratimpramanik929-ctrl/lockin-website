@@ -80,6 +80,7 @@ export default function AdminInboxView({ supabaseUrl, supabaseAnonKey, onBack })
   const [messages, setMessages] = useState([])
   const [loadingMsgs, setLoadingMsgs] = useState(false)
   const [msgError, setMsgError] = useState('')
+  const [busyMsgId, setBusyMsgId] = useState(null)
 
   const [reports, setReports] = useState([])
   const [loadingReports, setLoadingReports] = useState(false)
@@ -206,6 +207,52 @@ export default function AdminInboxView({ supabaseUrl, supabaseAnonKey, onBack })
     setMsgError('')
     setReportError('')
     await signOut(auth)
+  }
+
+  async function handleDeleteMessage(id) {
+    if (!isAuthorizedAdmin(user) || id == null) return
+    if (!window.confirm('Delete this message permanently?')) return
+
+    setBusyMsgId(id)
+    setMsgError('')
+
+    try {
+      const idToken = await user.getIdToken()
+      const res = await fetch(
+        `${supabaseUrl}/rest/v1/contact_messages?id=eq.${encodeURIComponent(id)}`,
+        {
+          method: 'DELETE',
+          headers: {
+            apikey: supabaseAnonKey,
+            Authorization: `Bearer ${idToken}`,
+            Accept: 'application/json',
+            Prefer: 'return=representation',
+          },
+        },
+      )
+
+      const bodyText = await res.text()
+      if (!res.ok) {
+        throw new Error(bodyText || `HTTP ${res.status}`)
+      }
+
+      if (bodyText) {
+        const deleted = JSON.parse(bodyText)
+        if (Array.isArray(deleted) && deleted.length === 0) {
+          throw new Error('Delete was blocked by Supabase RLS policy (no rows deleted).')
+        }
+      }
+
+      setMessages((prev) => prev.filter((item) => item.id !== id))
+    } catch (err) {
+      setMsgError(
+        err instanceof Error && err.message
+          ? `Could not delete message: ${err.message}`
+          : 'Could not delete message from Supabase.',
+      )
+    } finally {
+      setBusyMsgId(null)
+    }
   }
 
   async function handleResolveReport(docId) {
@@ -543,40 +590,53 @@ export default function AdminInboxView({ supabaseUrl, supabaseAnonKey, onBack })
                 </p>
               ) : (
                 <div className="mt-6 space-y-4">
-                  {messages.map((item) => (
-                    <article
-                      key={item.id ?? `${item.email}-${item.created_at}`}
-                      className="rounded-2xl border border-slate-200/80 bg-slate-50/75 p-4 dark:border-slate-800/80 dark:bg-slate-950/50 sm:p-5"
-                    >
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="text-sm font-semibold text-slate-900 dark:text-white">
-                            {item.name}
-                          </span>
-                          <a
-                            href={`mailto:${item.email}`}
-                            className="inline-flex items-center gap-1 text-xs text-blue-600 hover:underline dark:text-emerald-400"
-                          >
-                            <Mail className="h-3 w-3" />
-                            {item.email}
-                          </a>
+                  {messages.map((item) => {
+                    const isDeleting = busyMsgId === item.id
+                    return (
+                      <article
+                        key={item.id ?? `${item.email}-${item.created_at}`}
+                        className="rounded-2xl border border-slate-200/80 bg-slate-50/75 p-4 dark:border-slate-800/80 dark:bg-slate-950/50 sm:p-5"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="text-sm font-semibold text-slate-900 dark:text-white">
+                              {item.name}
+                            </span>
+                            <a
+                              href={`mailto:${item.email}`}
+                              className="inline-flex items-center gap-1 text-xs text-blue-600 hover:underline dark:text-emerald-400"
+                            >
+                              <Mail className="h-3 w-3" />
+                              {item.email}
+                            </a>
+                          </div>
+
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="rounded-full border border-blue-500/25 bg-blue-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-blue-700 dark:border-blue-400/25 dark:bg-blue-400/10 dark:text-blue-300">
+                              {item.category}
+                            </span>
+                            <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                              {formatTimestamp(item.created_at)}
+                            </span>
+                            <button
+                              type="button"
+                              disabled={isDeleting || item.id == null}
+                              onClick={() => handleDeleteMessage(item.id)}
+                              aria-label={`Delete message from ${item.name || 'sender'}`}
+                              className="inline-flex items-center gap-1 rounded-xl border border-red-500/25 bg-red-500/10 px-2.5 py-1 text-xs font-semibold text-red-600 transition hover:bg-red-500/20 disabled:opacity-50 dark:text-red-400"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                              {isDeleting ? 'Deleting...' : 'Delete'}
+                            </button>
+                          </div>
                         </div>
 
-                        <div className="flex items-center gap-2">
-                          <span className="rounded-full border border-blue-500/25 bg-blue-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-blue-700 dark:border-blue-400/25 dark:bg-blue-400/10 dark:text-blue-300">
-                            {item.category}
-                          </span>
-                          <span className="text-[11px] text-slate-500 dark:text-slate-400">
-                            {formatTimestamp(item.created_at)}
-                          </span>
-                        </div>
-                      </div>
-
-                      <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-slate-700 dark:text-slate-300">
-                        {item.message}
-                      </p>
-                    </article>
-                  ))}
+                        <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+                          {item.message}
+                        </p>
+                      </article>
+                    )
+                  })}
                 </div>
               )}
             </>
