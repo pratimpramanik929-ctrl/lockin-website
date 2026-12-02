@@ -9,6 +9,15 @@ import {
   signInWithPopup,
   signOut,
 } from 'firebase/auth'
+import {
+  collection,
+  deleteDoc,
+  doc,
+  getDocs,
+  getFirestore,
+  setDoc,
+  updateDoc,
+} from 'firebase/firestore'
 
 export const ADMIN_UIDS = [
   '7t2MiZtwNpXAwvJpsPL2Fb5r5kt2',
@@ -30,13 +39,20 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig)
 export const auth = getAuth(app)
+export const db = getFirestore(app)
 setPersistence(auth, browserLocalPersistence).catch(() => {})
 
 export const googleProvider = new GoogleAuthProvider()
 
 export {
+  collection,
+  deleteDoc,
+  doc,
+  getDocs,
   onAuthStateChanged,
+  setDoc,
   signInWithEmailAndPassword,
   signInWithPopup,
   signOut,
+  updateDoc,
 }
